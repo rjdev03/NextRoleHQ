@@ -1,4 +1,3 @@
-
 import KanbanBoard from "@/components/kanban-board";
 import { getSession } from "@/lib/auth/auth";
 import connectDB from "@/lib/db";
@@ -114,7 +113,7 @@ async function DashboardPage() {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <div className="mx-auto w-full max-w-[1800px] px-4 py-6 sm:px-6 sm:py-8 xl:px-8">
+      <div className="w-full">
         <header className="mb-7 flex flex-col gap-5 border-b border-border/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
@@ -170,7 +169,7 @@ async function DashboardPage() {
 function DashboardSkeleton() {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-background">
-      <div className="mx-auto w-full max-w-[1800px] px-4 py-6 sm:px-6 sm:py-8 xl:px-8">
+      <div className="w-full">
         <div className="mb-8 flex items-end justify-between border-b border-border/80 pb-6">
           <div className="space-y-3">
             <div className="h-3 w-32 animate-pulse rounded bg-muted" />
