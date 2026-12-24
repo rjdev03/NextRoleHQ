@@ -1,3 +1,4 @@
+
 import { test, expect } from "@playwright/test";
 import { registerTestAccount } from "./helpers";
 
@@ -11,9 +12,11 @@ test.describe("Authentication", () => {
       })
     ).toBeVisible();
 
-    await expect(
-      page.getByRole("link", { name: "Get started for free" })
-    ).toHaveAttribute("href", "/sign-up");
+    await page
+      .getByRole("button", { name: "Get started for free" })
+      .click();
+
+    await expect(page).toHaveURL(/\/sign-up$/);
   });
 
   test("unauthenticated users cannot access the dashboard", async ({
@@ -28,7 +31,9 @@ test.describe("Authentication", () => {
     ).toBeVisible();
 
     await expect(
-      page.getByRole("button", { name: "Sign In" })
+      page
+        .locator("form")
+        .getByRole("button", { name: /^sign in$/i })
     ).toBeVisible();
   });
 
@@ -38,7 +43,7 @@ test.describe("Authentication", () => {
     await registerTestAccount(page);
 
     await expect(
-      page.getByRole("link", { name: "Dashboard" })
+      page.getByRole("link", { name: "Overview" })
     ).toBeVisible();
 
     const defaultColumns = [
@@ -50,35 +55,36 @@ test.describe("Authentication", () => {
     ];
 
     for (const column of defaultColumns) {
-      await expect(page.getByText(column, { exact: true })).toBeVisible();
+      await expect(
+        page.getByText(column, { exact: true })
+      ).toBeVisible();
     }
   });
 
   test("user can sign in and sign out", async ({ page }) => {
     const account = await registerTestAccount(page);
 
-    // Sign out through the account dropdown.
-    await page.locator('[data-slot="dropdown-menu-trigger"]').first().click();
+    await page
+      .locator('[data-slot="dropdown-menu-trigger"]')
+      .first()
+      .click();
 
     await page.getByRole("menuitem", { name: "Log Out" }).click();
 
     await expect(page).toHaveURL(/\/sign-in$/);
 
-    // Sign in again with the same credentials.
-    await page.getByLabel("Email Address").fill(account.email);
+    await page.getByLabel("Email address").fill(account.email);
     await page.getByLabel("Password").fill(account.password);
 
     await page
       .locator("form")
-      .getByRole("button", {
-        name: "Sign In",
-      })
+      .getByRole("button", { name: /^sign in$/i })
       .click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await expect(
-      page.getByRole("link", { name: "Dashboard" })
+      page.getByRole("link", { name: "Overview" })
     ).toBeVisible();
   });
 });

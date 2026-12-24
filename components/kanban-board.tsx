@@ -1,21 +1,52 @@
-'use client';
+"use client";
+
+import { useState } from "react";
+import toast from "react-hot-toast";
+import {
+  AlertCircle,
+  Calendar,
+  Edit2,
+  MoreVertical,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  closestCorners,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 import { Board, Column, JobApplication } from "@/lib/models/models.types";
-import { AlertCircle, Calendar, Edit2, MoreVertical, Trash2, X } from "lucide-react";
+import { useBoard } from "@/lib/hooks/useBoards";
+import { getColumnColor, ColumnColorTheme } from "@/lib/column-colors";
+
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import CreateJobApplicationDialog from "./create-job-dialog";
 import JobApplicationCard from "./job-application-card";
 import EditColumnDialog from "./edit-column-dialog";
 import CreateColumnDialog from "./create-column-dialog";
-import { useBoard } from "@/lib/hooks/useBoards";
-import { getColumnColor, ColumnColorTheme } from "@/lib/column-colors";
-import { closestCorners, DndContext, DragEndEvent, DragOverlay, DragStartEvent, MouseSensor, TouchSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
-import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { useState } from "react";
-import toast from "react-hot-toast";
 
 interface KanbanBoardProps {
   board: Board;
@@ -27,7 +58,10 @@ interface DroppableColumnProps {
   config: ColumnColorTheme;
   boardId: string;
   sortedColumns: Column[];
-  onUpdateColumn: (columnId: string, updates: { name?: string; color?: string }) => Promise<{ error?: string; data?: Column }>;
+  onUpdateColumn: (
+    columnId: string,
+    updates: { name?: string; color?: string },
+  ) => Promise<{ error?: string; data?: Column }>;
   onDeleteColumn: (columnId: string) => Promise<boolean>;
 }
 
@@ -40,7 +74,10 @@ function DroppableColumn({
   onDeleteColumn,
 }: DroppableColumnProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const sortedJobs = [...(column.jobApplications || [])].sort((a, b) => a.order - b.order);
+
+  const sortedJobs = [...(column.jobApplications || [])].sort(
+    (a, b) => a.order - b.order,
+  );
 
   const { setNodeRef, isOver } = useDroppable({
     id: column._id,
@@ -51,64 +88,87 @@ function DroppableColumn({
   });
 
   const handleDelete = async () => {
-    const confirmDelete = window.confirm(
-      `Are you sure you want to delete "${column.name}"? All job applications inside this column will be permanently removed.`
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${column.name}"? All job applications inside this column will be permanently removed.`,
     );
-    if (confirmDelete) {
-      const toastId = toast.loading(`Deleting "${column.name}"...`);
-      try {
-        const success = await onDeleteColumn(column._id);
-        if (success) {
-          toast.success(`Column "${column.name}" deleted!`, { id: toastId });
-        } else {
-          toast.error(`Failed to delete column "${column.name}"`, { id: toastId });
-        }
-      } catch (err) {
-        toast.error("An unexpected error occurred", { id: toastId });
-        console.log(err);
+
+    if (!confirmed) return;
+
+    const toastId = toast.loading(`Deleting "${column.name}"...`);
+
+    try {
+      const success = await onDeleteColumn(column._id);
+
+      if (success) {
+        toast.success(`Column "${column.name}" deleted!`, {
+          id: toastId,
+        });
+      } else {
+        toast.error(`Failed to delete column "${column.name}"`, {
+          id: toastId,
+        });
       }
+    } catch (error) {
+      toast.error("An unexpected error occurred", {
+        id: toastId,
+      });
+      console.error(error);
     }
   };
 
   return (
     <>
-      <Card className={`w-[85vw] max-w-[320px] sm:w-[320px] shrink-0 border-gray-200/80 bg-slate-100/60 shadow-sm transition-all rounded-xl p-0 snap-center sm:snap-align-none ${isOver ? "ring-2 ring-primary/50" : ""}`}>
-        <CardHeader className={`${config.color} text-white rounded-t-xl px-4 py-3 shadow-sm`}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 min-w-0">
+      <Card
+        className={`w-[85vw] max-w-[320px] shrink-0 snap-center rounded-2xl border border-border/80 bg-muted/40 p-0 shadow-sm transition-all sm:w-[320px] sm:snap-align-none ${
+          isOver ? "ring-2 ring-primary/50" : ""
+        }`}
+      >
+        <CardHeader
+          className={`${config.color} rounded-t-2xl px-4 py-3 text-white shadow-sm`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <Calendar className="h-4 w-4 shrink-0" />
-              <CardTitle className="text-white text-sm font-semibold truncate">
+
+              <CardTitle className="truncate text-sm font-semibold text-white">
                 {column.name}
               </CardTitle>
-              <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${config.badgeBg} text-white shrink-0`}>
+
+              <span
+                className={`${config.badgeBg} shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold text-white`}
+              >
                 {sortedJobs.length}
               </span>
             </div>
+
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-white hover:bg-white/20 rounded-md"
+                    aria-label={`Options for ${column.name}`}
+                    className="h-8 w-8 rounded-lg text-white hover:bg-white/20"
                   >
-                    <MoreVertical className="h-4 w-4"/>
+                    <MoreVertical className="h-4 w-4" />
                   </Button>
                 }
               />
+
               <DropdownMenuContent align="end" className="w-40">
                 <DropdownMenuItem
                   className="cursor-pointer text-xs"
                   onClick={() => setIsEditing(true)}
                 >
-                  <Edit2 className="mr-2 h-3.5 w-3.5"/>
+                  <Edit2 className="mr-2 h-3.5 w-3.5" />
                   Edit Column
                 </DropdownMenuItem>
+
                 <DropdownMenuItem
-                  className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer text-xs font-medium"
+                  className="cursor-pointer text-xs font-medium text-destructive focus:bg-destructive/10 focus:text-destructive"
                   onClick={handleDelete}
                 >
-                  <Trash2 className="mr-2 h-3.5 w-3.5"/>
+                  <Trash2 className="mr-2 h-3.5 w-3.5" />
                   Delete Column
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -118,9 +178,9 @@ function DroppableColumn({
 
         <CardContent
           ref={setNodeRef}
-          className="space-y-3 p-3 min-h-125 flex flex-col justify-between"
+          className="flex min-h-125 flex-col justify-between space-y-3 p-3"
         >
-          <div className="space-y-3 flex-1 overflow-y-auto max-h-[calc(100vh-16rem)] pr-0.5">
+          <div className="max-h-[calc(100vh-16rem)] flex-1 space-y-3 overflow-y-auto pr-0.5">
             <SortableContext
               items={sortedJobs.map((job) => job._id)}
               strategy={verticalListSortingStrategy}
@@ -133,9 +193,24 @@ function DroppableColumn({
                 />
               ))}
             </SortableContext>
+
+            {sortedJobs.length === 0 && (
+              <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-border/80 px-4 text-center">
+                <p className="text-xs font-medium text-muted-foreground">
+                  No applications yet
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground/75">
+                  Add an application to get started.
+                </p>
+              </div>
+            )}
           </div>
-          <div className="pt-2 border-t border-gray-200/60">
-            <CreateJobApplicationDialog columnId={column._id} boardId={boardId} />
+
+          <div className="border-t border-border/70 pt-3">
+            <CreateJobApplicationDialog
+              columnId={column._id}
+              boardId={boardId}
+            />
           </div>
         </CardContent>
       </Card>
@@ -150,8 +225,22 @@ function DroppableColumn({
   );
 }
 
-function SortableJobCard({ job, columns } : { job: JobApplication; columns: Column[]}) {
-  const { attributes, listeners, transform, transition, isDragging, setNodeRef } = useSortable({
+function SortableJobCard({
+  job,
+  columns,
+}: {
+  job: JobApplication;
+  columns: Column[];
+}) {
+  const {
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+    setNodeRef,
+    setActivatorNodeRef,
+  } = useSortable({
     id: job._id,
     data: {
       type: "job",
@@ -170,7 +259,11 @@ function SortableJobCard({ job, columns } : { job: JobApplication; columns: Colu
       <JobApplicationCard
         job={job}
         columns={columns}
-        dragHandleProps={{ ...attributes, ...listeners }}
+        dragHandleProps={{
+          ...attributes,
+          ...listeners,
+          ref: setActivatorNodeRef,
+        }}
       />
     </div>
   );
@@ -178,9 +271,20 @@ function SortableJobCard({ job, columns } : { job: JobApplication; columns: Colu
 
 export default function KanbanBoard({ board }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const { columns, error, clearError, moveJob, addColumn, updateColumn, deleteColumn } = useBoard(board);
 
-  const sortedColumns = [...(columns || [])].sort((a, b) => a.order - b.order);
+  const {
+    columns,
+    error,
+    clearError,
+    moveJob,
+    addColumn,
+    updateColumn,
+    deleteColumn,
+  } = useBoard(board);
+
+  const sortedColumns = [...(columns || [])].sort(
+    (a, b) => a.order - b.order,
+  );
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -193,10 +297,13 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
         delay: 150,
         tolerance: 5,
       },
-    })
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
-  async function handleDragStart(event: DragStartEvent) {
+  function handleDragStart(event: DragStartEvent) {
     setActiveId(event.active.id as string);
   }
 
@@ -207,7 +314,7 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
 
     if (!over || !board._id) return;
 
-    const activeId = active.id as string;
+    const draggedId = active.id as string;
     const overId = over.id as string;
 
     let draggedJob: JobApplication | null = null;
@@ -215,8 +322,12 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
     let sourceIndex = -1;
 
     for (const column of sortedColumns) {
-      const jobs = [...(column.jobApplications || [])].sort((a, b) => a.order - b.order);
-      const jobIndex = jobs.findIndex((j) => j._id === activeId);
+      const jobs = [...(column.jobApplications || [])].sort(
+        (a, b) => a.order - b.order,
+      );
+
+      const jobIndex = jobs.findIndex((job) => job._id === draggedId);
+
       if (jobIndex !== -1) {
         draggedJob = jobs[jobIndex];
         sourceColumn = column;
@@ -227,9 +338,12 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
 
     if (!draggedJob || !sourceColumn) return;
 
-    const targetColumn = sortedColumns.find((col) => col._id === overId);
+    const targetColumn = sortedColumns.find(
+      (column) => column._id === overId,
+    );
+
     const targetJob = sortedColumns
-      .flatMap((col) => col.jobApplications || [])
+      .flatMap((column) => column.jobApplications || [])
       .find((job) => job._id === overId);
 
     let targetColumnId: string;
@@ -237,54 +351,79 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
 
     if (targetColumn) {
       targetColumnId = targetColumn._id;
+
       const jobsInTarget = [...(targetColumn.jobApplications || [])]
-        .filter((j) => j._id !== activeId)
+        .filter((job) => job._id !== draggedId)
         .sort((a, b) => a.order - b.order);
+
       newIndex = jobsInTarget.length;
     } else if (targetJob) {
-      const targetJobColumn = sortedColumns.find((col) =>
-        (col.jobApplications || []).some((j) => j._id === targetJob._id)
+      const targetJobColumn = sortedColumns.find((column) =>
+        (column.jobApplications || []).some(
+          (job) => job._id === targetJob._id,
+        ),
       );
-      targetColumnId = targetJob.columnId || targetJobColumn?._id || "";
+
+      targetColumnId =
+        targetJob.columnId || targetJobColumn?._id || "";
 
       if (!targetColumnId) return;
 
-      const targetColumnObj = sortedColumns.find((col) => col._id === targetColumnId);
+      const targetColumnObj = sortedColumns.find(
+        (column) => column._id === targetColumnId,
+      );
+
       if (!targetColumnObj) return;
 
-      const allJobsInTargetOriginal = [...(targetColumnObj.jobApplications || [])].sort((a, b) => a.order - b.order);
-      const allJobsInTargetFiltered = allJobsInTargetOriginal.filter((j) => j._id !== activeId);
+      const originalJobs = [...(targetColumnObj.jobApplications || [])].sort(
+        (a, b) => a.order - b.order,
+      );
 
-      const targetIndexInOriginal = allJobsInTargetOriginal.findIndex((j) => j._id === overId);
-      const targetIndexInFiltered = allJobsInTargetFiltered.findIndex((j) => j._id === overId);
+      const filteredJobs = originalJobs.filter(
+        (job) => job._id !== draggedId,
+      );
 
-      if (targetIndexInFiltered !== -1) {
+      const originalTargetIndex = originalJobs.findIndex(
+        (job) => job._id === overId,
+      );
+
+      const filteredTargetIndex = filteredJobs.findIndex(
+        (job) => job._id === overId,
+      );
+
+      if (filteredTargetIndex !== -1) {
         if (sourceColumn._id === targetColumnId) {
-          newIndex = sourceIndex < targetIndexInOriginal ? targetIndexInFiltered + 1 : targetIndexInFiltered;
+          newIndex =
+            sourceIndex < originalTargetIndex
+              ? filteredTargetIndex + 1
+              : filteredTargetIndex;
         } else {
-          newIndex = targetIndexInFiltered;
+          newIndex = filteredTargetIndex;
         }
       } else {
-        newIndex = allJobsInTargetFiltered.length;
+        newIndex = filteredJobs.length;
       }
     } else {
       return;
     }
 
-    if (sourceColumn._id === targetColumnId && sourceIndex === newIndex) {
+    if (
+      sourceColumn._id === targetColumnId &&
+      sourceIndex === newIndex
+    ) {
       return;
     }
 
     try {
-      await moveJob(activeId, targetColumnId, newIndex);
-    } catch (err) {
-      console.error("Failed to move job application:", err);
+      await moveJob(draggedId, targetColumnId, newIndex);
+    } catch (error) {
+      console.error("Failed to move job application:", error);
       toast.error("Failed to move application");
     }
   }
 
   const activeJob = sortedColumns
-    .flatMap((col) => col.jobApplications || [])
+    .flatMap((column) => column.jobApplications || [])
     .find((job) => job._id === activeId);
 
   return (
@@ -294,27 +433,36 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
       collisionDetection={closestCorners}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
+      onDragCancel={() => setActiveId(null)}
     >
       <div className="space-y-4">
         {error && (
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 text-xs sm:text-sm font-medium shadow-sm">
+          <div className="flex items-center justify-between rounded-xl border border-destructive/20 bg-destructive/10 p-3.5 text-xs font-medium text-destructive shadow-sm sm:text-sm">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
-            <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:bg-destructive/20" onClick={clearError}>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Dismiss error"
+              className="h-7 w-7 text-destructive hover:bg-destructive/15"
+              onClick={clearError}
+            >
               <X className="h-3.5 w-3.5" />
             </Button>
           </div>
         )}
 
-        <div className="flex gap-4 items-start overflow-x-auto pb-6 snap-x snap-mandatory sm:snap-none scrollbar-thin scrollbar-thumb-gray-300">
-          {sortedColumns.map((col, index) => {
-            const config = getColumnColor(col.color, index);
+        <div className="scrollbar-thin flex items-start gap-4 overflow-x-auto pb-6 snap-x snap-mandatory scrollbar-thumb-border sm:snap-none">
+          {sortedColumns.map((column, index) => {
+            const config = getColumnColor(column.color, index);
+
             return (
               <DroppableColumn
-                key={col._id}
-                column={col}
+                key={column._id}
+                column={column}
                 config={config}
                 boardId={board._id}
                 sortedColumns={sortedColumns}
@@ -324,8 +472,7 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
             );
           })}
 
-          {/* Add Column Button Card */}
-          <div className="w-[85vw] max-w-60 sm:w-60 shrink-0 pt-1">
+          <div className="w-[85vw] shrink-0 pt-1 sm:w-60">
             <CreateColumnDialog onAddColumn={addColumn} />
           </div>
         </div>
@@ -333,8 +480,11 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
 
       <DragOverlay>
         {activeJob ? (
-          <div className="opacity-95 rotate-1 shadow-2xl rounded-xl">
-            <JobApplicationCard job={activeJob} columns={sortedColumns} />
+          <div className="rotate-1 rounded-xl opacity-95 shadow-2xl">
+            <JobApplicationCard
+              job={activeJob}
+              columns={sortedColumns}
+            />
           </div>
         ) : null}
       </DragOverlay>

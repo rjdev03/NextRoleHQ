@@ -140,9 +140,20 @@ test.describe("Job applications", () => {
       page.getByText("Software Engineer", { exact: true })
     ).toBeVisible();
 
-    await openApplicationMenu(page);
+    const applicationCard = page
+      .getByTestId("job-application-card")
+      .filter({
+        has: page.getByRole("heading", {
+          name: "Software Engineer",
+          exact: true,
+        }),
+      });
 
-    // The card is now in Applied, so it can be moved back to Wish List.
+    await applicationCard
+      .getByRole("button", { name: "Application actions" })
+      .click();
+
+    // The card should now be in Applied and be movable back to Wish List.
     await expect(
       page.getByRole("menuitem", { name: "Move to Wish List" })
     ).toBeVisible();
@@ -169,7 +180,6 @@ test.describe("Job applications", () => {
       page.getByText("Application removed", { exact: true })
     ).toBeVisible();
 
-    // The component does not optimistically remove the card.
     // Reload to verify the persisted server-side deletion.
     await page.reload();
 

@@ -1,42 +1,69 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowRight, BriefcaseBusiness } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
-import { Briefcase } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
-  DropdownMenuLabel,
   DropdownMenuGroup,
-} from "./ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import SignOutButton from "./sign-out-btn";
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import SignOutButton from "@/components/sign-out-btn";
+import ThemeToggle from "@/components/theme-toggle";
 import { useSession } from "@/lib/auth/auth-client";
 
 export default function Navbar() {
+  const pathname = usePathname();
   const { data: session } = useSession();
 
+  // Dashboard routes have their own authenticated application shell.
+  if (pathname.startsWith("/dashboard")) {
+    return null;
+  }
+
+  const userName = session?.user?.name || "Account";
+  const initials = userName
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <nav className="sticky top-0 z-50 border-b border-gray-100 bg-white/80 backdrop-blur-md transition-all">
-      <div className="container mx-auto flex h-16 items-center px-4 sm:px-6 justify-between">
+    <nav className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-18 max-w-360 items-center justify-between px-4 sm:px-6 lg:px-9">
         <Link
           href="/"
-          className="flex items-center gap-2 text-xl font-semibold text-primary tracking-tight"
+          className="group flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Briefcase />
-          <span>NextRoleHQ</span>
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20 transition-transform group-hover:scale-105">
+            <BriefcaseBusiness className="size-4.5" strokeWidth={2.3} />
+          </span>
+
+          <span className="text-lg font-bold tracking-tight text-foreground">
+            NextRole<span className="text-primary">HQ</span>
+          </span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+
           {session?.user ? (
             <>
               <Link href="/dashboard">
                 <Button
-                  variant="ghost"
-                  className="text-sm font-medium text-gray-700 hover:text-gray-900"
+                  size="lg"
+                  className="hidden rounded-xl px-4 sm:inline-flex"
                 >
-                  Dashboard
+                  Open workspace
+                  <ArrowRight className="ml-1 size-4" />
                 </Button>
               </Link>
 
@@ -44,28 +71,31 @@ export default function Navbar() {
                 <DropdownMenuTrigger
                   render={
                     <Button
+                      type="button"
                       variant="ghost"
-                      className="relative h-9 w-9 rounded-full ring-2 ring-transparent hover:ring-gray-200 transition-all"
+                      size="icon"
+                      aria-label="Open account menu"
+                      className="rounded-full"
                     >
-                      <Avatar className="h-9 w-9">
-                        <AvatarFallback className="bg-primary font-semibold text-white">
-                          {session.user.name[0].toUpperCase()}
+                      <Avatar className="size-9">
+                        <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">
+                          {initials || "NR"}
                         </AvatarFallback>
                       </Avatar>
                     </Button>
                   }
                 />
 
-                <DropdownMenuContent className="w-56" align="end">
+                <DropdownMenuContent align="end" className="w-60">
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="font-normal">
-                      <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none">
-                          {session.user.name}
-                        </p>
-                        <p className="text-xs leading-none text-muted-foreground">
+                      <div className="flex flex-col gap-1">
+                        <span className="text-sm font-semibold text-foreground">
+                          {userName}
+                        </span>
+                        <span className="truncate text-xs text-muted-foreground">
                           {session.user.email}
-                        </p>
+                        </span>
                       </div>
                     </DropdownMenuLabel>
                   </DropdownMenuGroup>
@@ -78,16 +108,21 @@ export default function Navbar() {
             <>
               <Link href="/sign-in">
                 <Button
+                  type="button"
                   variant="ghost"
-                  className="text-sm font-medium shadow-sm"
+                  className="rounded-xl px-3 font-semibold"
                 >
-                  Log In
+                  Sign in
                 </Button>
               </Link>
 
               <Link href="/sign-up">
-                <Button className="bg-primary hover:bg-primary/90 text-sm font-medium transition-all">
-                  Sign Up
+                <Button
+                  type="button"
+                  className="rounded-xl px-4 font-semibold shadow-sm shadow-primary/15"
+                >
+                  Get started
+                  <ArrowRight className="ml-1 size-4" />
                 </Button>
               </Link>
             </>

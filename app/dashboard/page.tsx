@@ -1,19 +1,19 @@
+
 import KanbanBoard from "@/components/kanban-board";
 import { getSession } from "@/lib/auth/auth";
 import connectDB from "@/lib/db";
 import { Board as BoardModel } from "@/lib/models";
 import ColumnModel from "@/lib/models/column";
 import JobApplicationModel from "@/lib/models/job-application";
-import { Board } from "@/lib/models/models.types";
+import type { Board } from "@/lib/models/models.types";
 import { initializeUserBoard } from "@/lib/init-user-board";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, BriefcaseBusiness } from "lucide-react";
 
 async function getBoardByUserId(userId: string): Promise<Board | null> {
   await connectDB();
 
-  // Retrieve the user's board.
   const boardDoc = await BoardModel.findOne({ userId })
     .sort({ updatedAt: -1 })
     .lean();
@@ -22,8 +22,6 @@ async function getBoardByUserId(userId: string): Promise<Board | null> {
     return null;
   }
 
-  // Retrieve only columns referenced by this board
-  // that also explicitly belong to this board.
   const columns = await ColumnModel.find({
     _id: { $in: boardDoc.columns },
     boardId: boardDoc._id,
@@ -33,8 +31,6 @@ async function getBoardByUserId(userId: string): Promise<Board | null> {
 
   const columnIds = columns.map((column) => column._id);
 
-  // Retrieve only applications belonging to this user and board,
-  // and referencing one of the verified columns.
   const applications = await JobApplicationModel.find({
     columnId: { $in: columnIds },
     boardId: boardDoc._id,
@@ -43,24 +39,16 @@ async function getBoardByUserId(userId: string): Promise<Board | null> {
     .sort({ order: 1, _id: 1 })
     .lean();
 
-  // Group applications by their column ID.
-  const applicationsByColumn = new Map<
-    string,
-    typeof applications
-  >();
+  const applicationsByColumn = new Map<string, typeof applications>();
 
   for (const application of applications) {
     const columnId = String(application.columnId);
-
-    const existingApplications =
-      applicationsByColumn.get(columnId) ?? [];
+    const existingApplications = applicationsByColumn.get(columnId) ?? [];
 
     existingApplications.push(application);
-
     applicationsByColumn.set(columnId, existingApplications);
   }
 
-  // Reconstruct the board in the shape expected by KanbanBoard.
   const populatedBoard = {
     ...boardDoc,
     columns: columns.map((column) => ({
@@ -81,7 +69,7 @@ async function getOrInitializeBoard(userId: string) {
       await initializeUserBoard(userId);
       board = await getBoardByUserId(userId);
     } catch (error) {
-      console.error("Failed to initialize board for user:", userId, error);
+      console.error("Failed to initialize board:", error);
       return null;
     }
   }
@@ -100,50 +88,78 @@ async function DashboardPage() {
 
   if (!board) {
     return (
-      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-slate-50/50 p-4">
-        <div className="flex max-w-md flex-col items-center justify-center rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-background p-4">
+        <div className="flex max-w-md flex-col items-center justify-center rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
             <AlertCircle className="h-6 w-6" />
           </div>
 
-          <h2 className="mb-2 text-lg font-semibold text-gray-900">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
             Failed to load your workspace
           </h2>
 
-          <p className="text-sm text-gray-600">
-            We couldn&apos;t retrieve your career workspace. Please refresh
-            the page or try again later.
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            We couldn&apos;t retrieve your career workspace. Please refresh the
+            page or try again later.
           </p>
         </div>
       </div>
     );
   }
 
+  const applicationCount = board.columns.reduce(
+    (total, column) => total + (column.jobApplications?.length ?? 0),
+    0,
+  );
+
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50/50">
-      <div className="container mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {/* Header Section */}
-        <div className="mb-6 sm:mb-8 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-gray-200/80 pb-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+    <div className="min-h-[calc(100vh-4rem)] bg-background">
+      <div className="mx-auto w-full max-w-[1800px] px-4 py-6 sm:px-6 sm:py-8 xl:px-8">
+        <header className="mb-7 flex flex-col gap-5 border-b border-border/80 pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+              <BriefcaseBusiness className="h-4 w-4" />
+              Career workspace
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 {board.name}
               </h1>
 
-              <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
-                Active Workspace
+              <span className="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-emerald-600 dark:text-emerald-400">
+                Active workspace
               </span>
             </div>
 
-            <p className="mt-1 text-xs sm:text-sm text-gray-500">
-              Organize your opportunities and manage every stage of your
-              career search.
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+              Organize your opportunities, manage every stage, and keep your
+              next career move in view.
             </p>
           </div>
-        </div>
 
-        {/* Kanban Board Container */}
-        <div className="w-full overflow-x-auto pb-4">
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="rounded-xl border border-border/80 bg-card px-4 py-3 shadow-sm">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                Applications
+              </p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
+                {applicationCount}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-border/80 bg-card px-4 py-3 shadow-sm">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                Stages
+              </p>
+              <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
+                {board.columns.length}
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <div className="w-full pb-4">
           <KanbanBoard board={board} userId={session.user.id} />
         </div>
       </div>
@@ -151,27 +167,33 @@ async function DashboardPage() {
   );
 }
 
-// Visual Skeleton Loader for Suspense
 function DashboardSkeleton() {
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50/50">
-      <div className="container mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {/* Header Skeleton */}
-        <div className="mb-8 border-b border-gray-200/80 pb-5">
-          <div className="h-8 w-48 animate-pulse rounded-md bg-gray-200 mb-2" />
-          <div className="h-4 w-64 animate-pulse rounded-md bg-gray-200" />
+    <div className="min-h-[calc(100vh-4rem)] bg-background">
+      <div className="mx-auto w-full max-w-[1800px] px-4 py-6 sm:px-6 sm:py-8 xl:px-8">
+        <div className="mb-8 flex items-end justify-between border-b border-border/80 pb-6">
+          <div className="space-y-3">
+            <div className="h-3 w-32 animate-pulse rounded bg-muted" />
+            <div className="h-8 w-56 animate-pulse rounded-lg bg-muted" />
+            <div className="h-4 w-72 max-w-full animate-pulse rounded bg-muted" />
+          </div>
+
+          <div className="hidden gap-3 sm:flex">
+            <div className="h-16 w-28 animate-pulse rounded-xl bg-muted" />
+            <div className="h-16 w-28 animate-pulse rounded-xl bg-muted" />
+          </div>
         </div>
 
-        {/* Board Skeleton Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map((col) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((column) => (
             <div
-              key={col}
-              className="rounded-xl border border-gray-200 bg-white/60 p-4 h-125 flex flex-col gap-3"
+              key={column}
+              className="flex h-125 flex-col gap-3 rounded-2xl border border-border bg-card/60 p-4"
             >
-              <div className="h-6 w-32 animate-pulse rounded bg-gray-200 mb-2" />
-              <div className="h-24 w-full animate-pulse rounded-lg bg-gray-100" />
-              <div className="h-24 w-full animate-pulse rounded-lg bg-gray-100" />
+              <div className="mb-2 h-6 w-32 animate-pulse rounded bg-muted" />
+              <div className="h-24 w-full animate-pulse rounded-xl bg-muted/80" />
+              <div className="h-24 w-full animate-pulse rounded-xl bg-muted/80" />
+              <div className="h-24 w-full animate-pulse rounded-xl bg-muted/80" />
             </div>
           ))}
         </div>

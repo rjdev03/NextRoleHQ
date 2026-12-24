@@ -24,7 +24,9 @@ export async function registerTestAccount(
 
   const form = page.locator("form");
 
-  await form.getByRole("button", { name: "Sign Up" }).click();
+  await form
+  .getByRole("button", { name: "Create account" })
+  .click();
 
   await expect(page).toHaveURL(/\/dashboard$/, {
     timeout: 15_000,
