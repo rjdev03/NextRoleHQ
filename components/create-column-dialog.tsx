@@ -1,9 +1,18 @@
+
 "use client";
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { COLUMN_COLORS } from "@/lib/column-colors";
@@ -11,10 +20,15 @@ import { Column } from "@/lib/models/models.types";
 import toast from "react-hot-toast";
 
 interface CreateColumnDialogProps {
-  onAddColumn: (name: string, color: string) => Promise<{ error?: string; data?: Column }>;
+  onAddColumn: (
+    name: string,
+    color: string
+  ) => Promise<{ error?: string; data?: Column }>;
 }
 
-export default function CreateColumnDialog({ onAddColumn }: CreateColumnDialogProps) {
+export default function CreateColumnDialog({
+  onAddColumn,
+}: CreateColumnDialogProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [selectedColor, setSelectedColor] = useState("indigo");
@@ -22,6 +36,7 @@ export default function CreateColumnDialog({ onAddColumn }: CreateColumnDialogPr
 
   async function handleSubmit(e: React.SubmitEvent) {
     e.preventDefault();
+
     if (!name.trim()) {
       toast.error("Please enter a column name");
       return;
@@ -32,6 +47,7 @@ export default function CreateColumnDialog({ onAddColumn }: CreateColumnDialogPr
 
     try {
       const res = await onAddColumn(name, selectedColor);
+
       if (res.error) {
         toast.error(res.error, { id: toastId });
       } else {
@@ -53,70 +69,91 @@ export default function CreateColumnDialog({ onAddColumn }: CreateColumnDialogPr
         render={
           <Button
             variant="outline"
-            className="h-11 border-dashed border-2 border-gray-300 hover:border-gray-400 bg-white/70 hover:bg-white text-gray-700 font-semibold px-4 rounded-xl flex items-center gap-2 shadow-xs transition-all"
+            className="flex h-11 items-center gap-2 rounded-xl border-2 border-dashed border-border bg-card/70 px-4 font-semibold text-foreground shadow-xs transition-all hover:border-primary/50 hover:bg-accent"
           >
             <Plus className="h-4 w-4 text-primary" />
             <span>Add Column</span>
           </Button>
         }
       />
-      <DialogContent className="max-w-md sm:p-6 p-4">
-        <DialogHeader className="pb-2 border-b border-gray-100">
-          <DialogTitle className="text-lg font-bold text-gray-900">Add New Column</DialogTitle>
-          <DialogDescription className="text-xs text-gray-500">
+
+      <DialogContent className="max-w-md p-4 sm:p-6">
+        <DialogHeader className="border-b border-border pb-2">
+          <DialogTitle className="text-lg font-bold text-foreground">
+            Add New Column
+          </DialogTitle>
+
+          <DialogDescription className="text-xs text-muted-foreground">
             Create a custom stage for your job search pipeline
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div className="space-y-2">
-            <Label htmlFor="column-name" className="text-xs font-semibold uppercase tracking-wider text-gray-700">
+            <Label
+              htmlFor="column-name"
+              className="text-xs font-semibold uppercase tracking-wider text-foreground"
+            >
               Column Name *
             </Label>
+
             <Input
               id="column-name"
               placeholder="e.g. Technical Screen, Follow-up"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="h-10 text-sm border-gray-200"
+              className="h-10 border-border text-sm"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs font-semibold uppercase tracking-wider text-gray-700">
+            <Label className="text-xs font-semibold uppercase tracking-wider text-foreground">
               Theme Color
             </Label>
+
             <div className="grid grid-cols-4 gap-2 pt-1">
-              {Object.values(COLUMN_COLORS).map((colorItem) => (
-                <button
-                  type="button"
-                  key={colorItem.id}
-                  onClick={() => setSelectedColor(colorItem.id)}
-                  className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-medium transition-all ${
-                    selectedColor === colorItem.id
-                      ? "border-gray-900 ring-2 ring-gray-900/10 bg-gray-50 font-semibold"
-                      : "border-gray-200 hover:border-gray-300"
-                  }`}
-                >
-                  <span className={`h-3.5 w-3.5 rounded-full ${colorItem.previewBg}`} />
-                  <span className="truncate">{colorItem.name}</span>
-                </button>
-              ))}
+              {Object.values(COLUMN_COLORS).map((colorItem) => {
+                const isSelected = selectedColor === colorItem.id;
+
+                return (
+                  <button
+                    type="button"
+                    key={colorItem.id}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedColor(colorItem.id)}
+                    className={`flex min-w-0 items-center gap-2 rounded-lg border p-2 text-xs font-medium text-foreground transition-all ${
+                      isSelected
+                        ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                        : "border-border bg-card hover:border-primary/50 hover:bg-accent"
+                    }`}
+                  >
+                    <span
+                      className={`h-3.5 w-3.5 shrink-0 rounded-full ${colorItem.previewBg}`}
+                    />
+                    <span className="truncate">{colorItem.name}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <DialogFooter className="pt-4 border-t border-gray-100 flex-col sm:flex-row gap-2">
+          <DialogFooter className="flex-col gap-2 border-t border-border pt-4 sm:flex-row">
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
-              className="w-full sm:w-auto text-sm"
+              className="w-full text-sm sm:w-auto"
               disabled={loading}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={loading} className="w-full sm:w-auto text-sm bg-primary font-semibold">
+
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-primary text-sm font-semibold sm:w-auto"
+            >
               Create Column
             </Button>
           </DialogFooter>
