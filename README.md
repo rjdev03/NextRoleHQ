@@ -69,16 +69,19 @@ The application combines a responsive interface with server-side data management
 
 ## Screenshots
 
-Screenshots will be added after final production UI capture.
+### Landing Page
 
-Planned screenshots:
+![NextRoleHQ Landing Page](public/screenshots/landing-page.png)
 
-- Landing page
-- Dashboard and Kanban board
-- Applications management
-- Analytics dashboard
-- Account settings
-- Dark theme
+### Application Management
+
+NextRoleHQ provides theme-aware screenshots of its core workspace.
+
+| Feature | Light Mode | Dark Mode |
+|---|---|---|
+| Application Overview | ![Overview Light](public/hero-images/hero1-light.png) | ![Overview Dark](public/hero-images/hero1-dark.png) |
+| Career Analytics | ![Analytics Light](public/hero-images/hero2-light.png) | ![Analytics Dark](public/hero-images/hero2-dark.png) |
+| Kanban Board | ![Kanban Light](public/hero-images/hero3-light.png) | ![Kanban Dark](public/hero-images/hero3-dark.png) |
 
 ## Technology Stack
 
