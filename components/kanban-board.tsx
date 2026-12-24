@@ -30,11 +30,9 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-
 import { Board, Column, JobApplication } from "@/lib/models/models.types";
 import { useBoard } from "@/lib/hooks/useBoards";
 import { getColumnColor, ColumnColorTheme } from "@/lib/column-colors";
-
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import {
   DropdownMenu,
@@ -119,8 +117,10 @@ function DroppableColumn({
   return (
     <>
       <Card
-        className={`w-[85vw] max-w-[320px] shrink-0 snap-center rounded-2xl border border-border/80 bg-muted/40 p-0 shadow-sm transition-all sm:w-[320px] sm:snap-align-none ${
-          isOver ? "ring-2 ring-primary/50" : ""
+        className={`w-[85vw] max-w-[320px] shrink-0 snap-center rounded-2xl border border-border/80 bg-muted/40 p-0 shadow-sm transition-all dark:border-slate-700/80 dark:bg-slate-900/80 sm:w-[320px] sm:snap-align-none ${
+          isOver
+            ? "ring-2 ring-primary/50 dark:bg-slate-800/90"
+            : ""
         }`}
       >
         <CardHeader
@@ -195,7 +195,7 @@ function DroppableColumn({
             </SortableContext>
 
             {sortedJobs.length === 0 && (
-              <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-border/80 px-4 text-center">
+              <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-border/80 px-4 text-center dark:border-slate-700">
                 <p className="text-xs font-medium text-muted-foreground">
                   No applications yet
                 </p>
@@ -206,7 +206,7 @@ function DroppableColumn({
             )}
           </div>
 
-          <div className="border-t border-border/70 pt-3">
+          <div className="border-t border-border/70 pt-3 dark:border-slate-700/80">
             <CreateJobApplicationDialog
               columnId={column._id}
               boardId={boardId}

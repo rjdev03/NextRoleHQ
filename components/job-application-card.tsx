@@ -11,13 +11,11 @@ import {
   MapPin,
   DollarSign,
 } from "lucide-react";
-
 import { Column, JobApplication } from "@/lib/models/models.types";
 import {
   deleteJobApplication,
   updateJobApplication,
 } from "@/lib/actions/job-applications";
-
 import { Card, CardContent } from "./ui/card";
 import {
   DropdownMenu,
@@ -144,7 +142,7 @@ export default function JobApplicationCard({
         });
       }
     } catch (error) {
-      toast.error("Failed to delete application", {
+      toast.error("Failed to delete job application", {
         id: toastId,
       });
       console.error(error);
@@ -192,7 +190,7 @@ export default function JobApplicationCard({
     <>
       <Card
         data-testid="job-application-card"
-        className="group relative rounded-xl border border-border/80 bg-card text-card-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+        className="group relative rounded-xl border border-border/80 bg-card text-card-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md dark:border-slate-600/70 dark:bg-slate-800 dark:shadow-md dark:shadow-black/20 dark:hover:border-primary/50 dark:hover:bg-slate-750"
       >
         <CardContent className="p-3.5">
           <div className="flex items-start justify-between gap-2">
