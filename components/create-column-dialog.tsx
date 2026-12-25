@@ -3,6 +3,8 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import toast from "react-hot-toast";
+
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -17,12 +19,11 @@ import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { COLUMN_COLORS } from "@/lib/column-colors";
 import { Column } from "@/lib/models/models.types";
-import toast from "react-hot-toast";
 
 interface CreateColumnDialogProps {
   onAddColumn: (
     name: string,
-    color: string
+    color: string,
   ) => Promise<{ error?: string; data?: Column }>;
 }
 
@@ -46,12 +47,14 @@ export default function CreateColumnDialog({
     const toastId = toast.loading("Adding column...");
 
     try {
-      const res = await onAddColumn(name, selectedColor);
+      const res = await onAddColumn(name.trim(), selectedColor);
 
       if (res.error) {
         toast.error(res.error, { id: toastId });
       } else {
-        toast.success(`Column "${name}" created!`, { id: toastId });
+        toast.success(`Column "${name.trim()}" created!`, {
+          id: toastId,
+        });
         setName("");
         setSelectedColor("indigo");
         setOpen(false);
@@ -69,15 +72,15 @@ export default function CreateColumnDialog({
         render={
           <Button
             variant="outline"
-            className="flex h-11 items-center gap-2 rounded-xl border-2 border-dashed border-border bg-card/70 px-4 font-semibold text-foreground shadow-xs transition-all hover:border-primary/50 hover:bg-accent"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-card/70 px-4 font-semibold text-foreground shadow-xs transition-all hover:border-primary/50 hover:bg-accent sm:w-auto"
           >
-            <Plus className="h-4 w-4 text-primary" />
+            <Plus className="h-4 w-4 shrink-0 text-primary" />
             <span>Add Column</span>
           </Button>
         }
       />
 
-      <DialogContent className="max-w-md p-4 sm:p-6">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-md p-4 sm:p-6">
         <DialogHeader className="border-b border-border pb-2">
           <DialogTitle className="text-lg font-bold text-foreground">
             Add New Column
@@ -104,6 +107,7 @@ export default function CreateColumnDialog({
               onChange={(e) => setName(e.target.value)}
               required
               className="h-10 border-border text-sm"
+              disabled={loading}
             />
           </div>
 
@@ -112,7 +116,7 @@ export default function CreateColumnDialog({
               Theme Color
             </Label>
 
-            <div className="grid grid-cols-4 gap-2 pt-1">
+            <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-4">
               {Object.values(COLUMN_COLORS).map((colorItem) => {
                 const isSelected = selectedColor === colorItem.id;
 
@@ -121,8 +125,9 @@ export default function CreateColumnDialog({
                     type="button"
                     key={colorItem.id}
                     aria-pressed={isSelected}
+                    disabled={loading}
                     onClick={() => setSelectedColor(colorItem.id)}
-                    className={`flex min-w-0 items-center gap-2 rounded-lg border p-2 text-xs font-medium text-foreground transition-all ${
+                    className={`flex min-w-0 items-center gap-2 rounded-lg border p-2 text-xs font-medium text-foreground transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
                       isSelected
                         ? "border-primary bg-primary/10 ring-2 ring-primary/20"
                         : "border-border bg-card hover:border-primary/50 hover:bg-accent"
@@ -154,7 +159,7 @@ export default function CreateColumnDialog({
               disabled={loading}
               className="w-full bg-primary text-sm font-semibold sm:w-auto"
             >
-              Create Column
+              {loading ? "Creating..." : "Create Column"}
             </Button>
           </DialogFooter>
         </form>

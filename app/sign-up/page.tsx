@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -64,22 +63,22 @@ export default function SignUp() {
   }
 
   return (
-    <main className="relative isolate flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-background px-4 py-12 sm:px-6">
+    <main className="relative isolate flex min-h-[calc(100dvh-4.5rem)] w-full min-w-0 items-center justify-center overflow-hidden bg-background px-4 py-8 sm:px-6 sm:py-12">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_15%,var(--tw-gradient-stops))] from-primary/10 via-background to-background" />
-      <div className="pointer-events-none absolute -left-32 bottom-1/4 -z-10 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute -left-32 bottom-1/4 size-80 rounded-full bg-cyan-500/10 blur-3xl" />
 
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-border/80 bg-card shadow-2xl shadow-slate-950/10 lg:grid-cols-[0.9fr_1fr]">
-        <Card className="order-2 rounded-none border-0 bg-card shadow-none lg:order-1">
-          <CardHeader className="px-6 pb-4 pt-10 sm:px-10 sm:pt-12">
-            <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary lg:hidden">
-              <BriefcaseBusiness className="h-5 w-5" />
+      <div className="grid w-full min-w-0 max-w-5xl overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl shadow-slate-950/10 sm:rounded-3xl lg:grid-cols-[0.9fr_1fr]">
+        <Card className="order-2 min-w-0 rounded-none border-0 bg-card shadow-none lg:order-1">
+          <CardHeader className="px-5 pb-4 pt-8 sm:px-10 sm:pt-12">
+            <div className="mb-6 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary lg:hidden">
+              <BriefcaseBusiness className="size-5" />
             </div>
 
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
               Get started
             </p>
 
-            <CardTitle className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
+            <CardTitle className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Create your workspace
             </CardTitle>
 
@@ -89,22 +88,19 @@ export default function SignUp() {
           </CardHeader>
 
           <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4 px-6 sm:px-10">
+            <CardContent className="space-y-4 px-5 sm:px-10">
               {error && (
                 <div
-                  className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/10 p-3.5 text-sm font-medium text-destructive"
+                  className="flex min-w-0 items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/10 p-3.5 text-sm font-medium text-destructive"
                   role="alert"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{error}</span>
+                  <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                  <span className="wrap-break-word">{error}</span>
                 </div>
               )}
 
               <div className="space-y-2">
-                <Label
-                  htmlFor="name"
-                  className="text-sm font-medium text-foreground"
-                >
+                <Label htmlFor="name" className="text-sm font-medium text-foreground">
                   Full name
                 </Label>
 
@@ -121,10 +117,7 @@ export default function SignUp() {
               </div>
 
               <div className="space-y-2">
-                <Label
-                  htmlFor="email"
-                  className="text-sm font-medium text-foreground"
-                >
+                <Label htmlFor="email" className="text-sm font-medium text-foreground">
                   Email address
                 </Label>
 
@@ -141,10 +134,7 @@ export default function SignUp() {
               </div>
 
               <div className="space-y-2">
-                <Label
-                  htmlFor="password"
-                  className="text-sm font-medium text-foreground"
-                >
+                <Label htmlFor="password" className="text-sm font-medium text-foreground">
                   Password
                 </Label>
 
@@ -166,7 +156,7 @@ export default function SignUp() {
               </div>
             </CardContent>
 
-            <CardFooter className="flex flex-col gap-5 px-6 pb-10 pt-7 sm:px-10 sm:pb-12">
+            <CardFooter className="flex flex-col gap-5 px-5 pb-8 pt-7 sm:px-10 sm:pb-12">
               <Button
                 type="submit"
                 className="h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-primary/15"
@@ -174,13 +164,13 @@ export default function SignUp() {
               >
                 {loading ? (
                   <span className="flex items-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="size-4 animate-spin" />
                     Creating account...
                   </span>
                 ) : (
                   <>
                     Create account
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                    <ArrowRight className="ml-2 size-4" />
                   </>
                 )}
               </Button>
@@ -203,8 +193,8 @@ export default function SignUp() {
 
           <div className="relative">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-                <BriefcaseBusiness className="h-5 w-5 text-cyan-300" />
+              <div className="flex size-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+                <BriefcaseBusiness className="size-5 text-cyan-300" />
               </div>
               <span className="text-lg font-semibold tracking-tight">
                 NextRoleHQ
@@ -213,7 +203,7 @@ export default function SignUp() {
 
             <div className="mt-24 max-w-sm">
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="size-4" />
                 A clearer way forward
               </p>
 
@@ -232,8 +222,8 @@ export default function SignUp() {
             Your career search, under control.
           </div>
 
-          <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full border border-white/10" />
-          <div className="pointer-events-none absolute -bottom-12 -left-8 h-48 w-48 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -bottom-12 -left-8 size-48 rounded-full border border-white/10" />
         </section>
       </div>
     </main>

@@ -22,7 +22,6 @@ export default function Navbar() {
   const pathname = usePathname();
   const { data: session } = useSession();
 
-  // Dashboard routes have their own authenticated application shell.
   if (pathname.startsWith("/dashboard")) {
     return null;
   }
@@ -37,31 +36,28 @@ export default function Navbar() {
     .toUpperCase();
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-18 max-w-360 items-center justify-between px-4 sm:px-6 lg:px-9">
+    <nav className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-18 w-full max-w-360 items-center justify-between gap-2 px-3 sm:px-6 lg:px-9">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group flex min-w-0 shrink items-center gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2.5"
         >
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20 transition-transform group-hover:scale-105">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20 transition-transform group-hover:scale-105">
             <BriefcaseBusiness className="size-4.5" strokeWidth={2.3} />
           </span>
 
-          <span className="text-lg font-bold tracking-tight text-foreground">
+          <span className="whitespace-nowrap text-base font-bold tracking-tight text-foreground sm:text-lg">
             NextRole<span className="text-primary">HQ</span>
           </span>
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <ThemeToggle />
 
           {session?.user ? (
             <>
-              <Link href="/dashboard">
-                <Button
-                  size="lg"
-                  className="hidden rounded-xl px-4 sm:inline-flex"
-                >
+              <Link href="/dashboard" className="hidden sm:block">
+                <Button size="lg" className="rounded-xl px-4">
                   Open workspace
                   <ArrowRight className="ml-1 size-4" />
                 </Button>
@@ -103,6 +99,15 @@ export default function Navbar() {
                   <SignOutButton />
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              <Link href="/dashboard" className="sm:hidden">
+                <Button
+                  size="sm"
+                  className="h-9 rounded-xl px-2.5 text-xs font-semibold"
+                >
+                  Workspace
+                </Button>
+              </Link>
             </>
           ) : (
             <>
@@ -110,7 +115,7 @@ export default function Navbar() {
                 <Button
                   type="button"
                   variant="ghost"
-                  className="rounded-xl px-3 font-semibold"
+                  className="h-9 rounded-xl px-2 text-xs font-semibold sm:h-10 sm:px-3 sm:text-sm"
                 >
                   Sign in
                 </Button>
@@ -119,10 +124,11 @@ export default function Navbar() {
               <Link href="/sign-up">
                 <Button
                   type="button"
-                  className="rounded-xl px-4 font-semibold shadow-sm shadow-primary/15"
+                  className="h-9 rounded-xl px-2.5 text-xs font-semibold shadow-sm shadow-primary/15 sm:h-10 sm:px-4 sm:text-sm"
                 >
-                  Get started
-                  <ArrowRight className="ml-1 size-4" />
+                  <span className="sm:hidden">Start</span>
+                  <span className="hidden sm:inline">Get started</span>
+                  <ArrowRight className="ml-1 size-3.5 sm:size-4" />
                 </Button>
               </Link>
             </>

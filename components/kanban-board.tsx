@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -30,6 +31,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+
 import { Board, Column, JobApplication } from "@/lib/models/models.types";
 import { useBoard } from "@/lib/hooks/useBoards";
 import { getColumnColor, ColumnColorTheme } from "@/lib/column-colors";
@@ -118,9 +120,7 @@ function DroppableColumn({
     <>
       <Card
         className={`w-[85vw] max-w-[320px] shrink-0 snap-center rounded-2xl border border-border/80 bg-muted/40 p-0 shadow-sm transition-all dark:border-slate-700/80 dark:bg-slate-900/80 sm:w-[320px] sm:snap-align-none ${
-          isOver
-            ? "ring-2 ring-primary/50 dark:bg-slate-800/90"
-            : ""
+          isOver ? "ring-2 ring-primary/50 dark:bg-slate-800/90" : ""
         }`}
       >
         <CardHeader
@@ -148,7 +148,7 @@ function DroppableColumn({
                     variant="ghost"
                     size="icon"
                     aria-label={`Options for ${column.name}`}
-                    className="h-8 w-8 rounded-lg text-white hover:bg-white/20"
+                    className="h-8 w-8 shrink-0 rounded-lg text-white hover:bg-white/20"
                   >
                     <MoreVertical className="h-4 w-4" />
                   </Button>
@@ -180,7 +180,7 @@ function DroppableColumn({
           ref={setNodeRef}
           className="flex min-h-125 flex-col justify-between space-y-3 p-3"
         >
-          <div className="max-h-[calc(100vh-16rem)] flex-1 space-y-3 overflow-y-auto pr-0.5">
+          <div className="max-h-[calc(100vh-16rem)] min-w-0 flex-1 space-y-3 overflow-y-auto pr-0.5">
             <SortableContext
               items={sortedJobs.map((job) => job._id)}
               strategy={verticalListSortingStrategy}
@@ -435,19 +435,19 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveId(null)}
     >
-      <div className="space-y-4">
+      <div className="w-full min-w-0 space-y-4">
         {error && (
-          <div className="flex items-center justify-between rounded-xl border border-destructive/20 bg-destructive/10 p-3.5 text-xs font-medium text-destructive shadow-sm sm:text-sm">
-            <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/10 p-3.5 text-xs font-medium text-destructive shadow-sm sm:text-sm">
+            <div className="flex min-w-0 items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
+              <span className="min-w-0 wrap-break-word">{error}</span>
             </div>
 
             <Button
               variant="ghost"
               size="icon"
               aria-label="Dismiss error"
-              className="h-7 w-7 text-destructive hover:bg-destructive/15"
+              className="h-7 w-7 shrink-0 text-destructive hover:bg-destructive/15"
               onClick={clearError}
             >
               <X className="h-3.5 w-3.5" />
@@ -455,7 +455,8 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
           </div>
         )}
 
-        <div className="scrollbar-thin flex items-start gap-4 overflow-x-auto pb-6 snap-x snap-mandatory scrollbar-thumb-border sm:snap-none">
+        {/* Only the Kanban columns participate in horizontal scrolling. */}
+        <div className="scrollbar-thin flex w-full min-w-0 items-start gap-4 overflow-x-auto overscroll-x-contain pb-6 snap-x snap-mandatory scrollbar-thumb-border sm:snap-none">
           {sortedColumns.map((column, index) => {
             const config = getColumnColor(column.color, index);
 
@@ -471,10 +472,11 @@ export default function KanbanBoard({ board }: KanbanBoardProps) {
               />
             );
           })}
+        </div>
 
-          <div className="w-[85vw] shrink-0 pt-1 sm:w-60">
-            <CreateColumnDialog onAddColumn={addColumn} />
-          </div>
+        {/* This control stays outside the horizontal scroller. */}
+        <div className="flex w-full min-w-0 items-center border-t border-border/60 pt-4">
+          <CreateColumnDialog onAddColumn={addColumn} />
         </div>
       </div>
 
