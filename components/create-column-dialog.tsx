@@ -5,6 +5,10 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import toast from "react-hot-toast";
 
+import type { Column } from "@/lib/models/models.types";
+import type { CreateColumnInput } from "@/lib/validation/column";
+import { COLUMN_COLORS } from "@/lib/column-colors";
+
 import { Button } from "./ui/button";
 import {
   Dialog,
@@ -17,13 +21,13 @@ import {
 } from "./ui/dialog";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
-import { COLUMN_COLORS } from "@/lib/column-colors";
-import { Column } from "@/lib/models/models.types";
+
+type ColumnColor = NonNullable<CreateColumnInput["color"]>;
 
 interface CreateColumnDialogProps {
   onAddColumn: (
     name: string,
-    color: string,
+    color: ColumnColor,
   ) => Promise<{ error?: string; data?: Column }>;
 }
 
@@ -32,7 +36,8 @@ export default function CreateColumnDialog({
 }: CreateColumnDialogProps) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
-  const [selectedColor, setSelectedColor] = useState("indigo");
+  const [selectedColor, setSelectedColor] =
+    useState<ColumnColor>("indigo");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.SubmitEvent) {
@@ -126,7 +131,9 @@ export default function CreateColumnDialog({
                     key={colorItem.id}
                     aria-pressed={isSelected}
                     disabled={loading}
-                    onClick={() => setSelectedColor(colorItem.id)}
+                    onClick={() =>
+                      setSelectedColor(colorItem.id as ColumnColor)
+                    }
                     className={`flex min-w-0 items-center gap-2 rounded-lg border p-2 text-xs font-medium text-foreground transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
                       isSelected
                         ? "border-primary bg-primary/10 ring-2 ring-primary/20"

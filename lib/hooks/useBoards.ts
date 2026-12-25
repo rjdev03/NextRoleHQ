@@ -1,14 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Board, Column, JobApplication } from "../models/models.types";
+import type { Board, Column, JobApplication } from "../models/models.types";
+import type {
+  CreateColumnInput,
+  UpdateColumnInput,
+} from "../validation/column";
 import { updateJobApplication } from "../actions/job-applications";
-import { createColumn as createColumnAction, updateColumn as updateColumnAction, deleteColumn as deleteColumnAction } from "../actions/columns";
+import {
+  createColumn as createColumnAction,
+  updateColumn as updateColumnAction,
+  deleteColumn as deleteColumnAction,
+} from "../actions/columns";
 
 export function useBoard(initialBoard?: Board | null) {
   const [board, setBoard] = useState<Board | null>(initialBoard || null);
-  const [columns, setColumns] = useState<Column[]>(initialBoard?.columns || []);
-  const [prevInitialBoard, setPrevInitialBoard] = useState<Board | null | undefined>(initialBoard);
+  const [columns, setColumns] = useState<Column[]>(
+    initialBoard?.columns || []
+  );
+  const [prevInitialBoard, setPrevInitialBoard] = useState<
+    Board | null | undefined
+  >(initialBoard);
   const [error, setError] = useState<string | null>(null);
 
   if (initialBoard !== prevInitialBoard) {
@@ -25,7 +37,10 @@ export function useBoard(initialBoard?: Board | null) {
     newOrder: number
   ) {
     setError(null);
-    const previousColumns = JSON.parse(JSON.stringify(columns)) as Column[];
+
+    const previousColumns = JSON.parse(
+      JSON.stringify(columns)
+    ) as Column[];
 
     setColumns((prev) => {
       const newColumns = prev.map((col) => ({
@@ -38,14 +53,17 @@ export function useBoard(initialBoard?: Board | null) {
 
       for (const col of newColumns) {
         const jobIndex = col.jobApplications.findIndex(
-          (j) => j._id === jobApplicationId
+          (job) => job._id === jobApplicationId
         );
+
         if (jobIndex !== -1) {
           jobToMove = col.jobApplications[jobIndex];
           oldColumnId = col._id;
+
           col.jobApplications = col.jobApplications.filter(
             (job) => job._id !== jobApplicationId
           );
+
           break;
         }
       }
@@ -54,20 +72,22 @@ export function useBoard(initialBoard?: Board | null) {
         const targetColumnIndex = newColumns.findIndex(
           (col) => col._id === newColumnId
         );
+
         if (targetColumnIndex !== -1) {
           const targetColumn = newColumns[targetColumnIndex];
           const currentJobs = targetColumn.jobApplications || [];
 
           const updatedJobs = [...currentJobs];
+
           updatedJobs.splice(newOrder, 0, {
             ...jobToMove,
             columnId: newColumnId,
             order: newOrder * 100,
           });
 
-          const jobsWithUpdatedOrders = updatedJobs.map((job, idx) => ({
+          const jobsWithUpdatedOrders = updatedJobs.map((job, index) => ({
             ...job,
-            order: idx * 100,
+            order: index * 100,
           }));
 
           newColumns[targetColumnIndex] = {
@@ -91,6 +111,7 @@ export function useBoard(initialBoard?: Board | null) {
         setError(result.error);
         return false;
       }
+
       return true;
     } catch (err) {
       setColumns(previousColumns);
@@ -100,8 +121,14 @@ export function useBoard(initialBoard?: Board | null) {
     }
   }
 
-  async function addColumn(name: string, color: string) {
-    if (!board?._id) return { error: "Board context missing" };
+  async function addColumn(
+    name: string,
+    color: NonNullable<CreateColumnInput["color"]>
+  ) {
+    if (!board?._id) {
+      return { error: "Board context missing" };
+    }
+
     setError(null);
 
     const res = await createColumnAction({
@@ -116,24 +143,41 @@ export function useBoard(initialBoard?: Board | null) {
         { ...res.data, jobApplications: [] },
       ]);
     }
+
     return res;
   }
 
-  async function updateColumn(columnId: string, updates: { name?: string; color?: string }) {
-    if (!board?._id) return { error: "Board context missing" };
+  async function updateColumn(
+    columnId: string,
+    updates: UpdateColumnInput
+  ) {
+    if (!board?._id) {
+      return { error: "Board context missing" };
+    }
+
     setError(null);
 
-    // Optimistically update
-    const previousColumns = JSON.parse(JSON.stringify(columns)) as Column[];
+    const previousColumns = JSON.parse(
+      JSON.stringify(columns)
+    ) as Column[];
+
     setColumns((prev) =>
-      prev.map((col) => (col._id === columnId ? { ...col, ...updates } : col))
+      prev.map((col) =>
+        col._id === columnId ? { ...col, ...updates } : col
+      )
     );
 
-    const res = await updateColumnAction(columnId, board._id, updates);
+    const res = await updateColumnAction(
+      columnId,
+      board._id,
+      updates
+    );
+
     if (res.error) {
       setColumns(previousColumns);
       setError(res.error);
     }
+
     return res;
   }
 
@@ -144,9 +188,14 @@ export function useBoard(initialBoard?: Board | null) {
     }
 
     setError(null);
-    const previousColumns = JSON.parse(JSON.stringify(columns)) as Column[];
 
-    setColumns((prev) => prev.filter((col) => col._id !== columnId));
+    const previousColumns = JSON.parse(
+      JSON.stringify(columns)
+    ) as Column[];
+
+    setColumns((prev) =>
+      prev.filter((col) => col._id !== columnId)
+    );
 
     try {
       const result = await deleteColumnAction(columnId, board._id);
@@ -156,6 +205,7 @@ export function useBoard(initialBoard?: Board | null) {
         setError(result.error);
         return false;
       }
+
       return true;
     } catch (err) {
       setColumns(previousColumns);

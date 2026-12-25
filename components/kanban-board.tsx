@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -47,6 +46,7 @@ import CreateJobApplicationDialog from "./create-job-dialog";
 import JobApplicationCard from "./job-application-card";
 import EditColumnDialog from "./edit-column-dialog";
 import CreateColumnDialog from "./create-column-dialog";
+import type { UpdateColumnInput } from "@/lib/validation/column";
 
 interface KanbanBoardProps {
   board: Board;
@@ -60,7 +60,7 @@ interface DroppableColumnProps {
   sortedColumns: Column[];
   onUpdateColumn: (
     columnId: string,
-    updates: { name?: string; color?: string },
+    updates: UpdateColumnInput
   ) => Promise<{ error?: string; data?: Column }>;
   onDeleteColumn: (columnId: string) => Promise<boolean>;
 }

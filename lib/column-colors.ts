@@ -1,9 +1,9 @@
 export interface ColumnColorTheme {
   id: string;
   name: string;
-  color: string;      // Tailwind class for header bg
-  badgeBg: string;    // Tailwind class for count badge
-  previewBg: string;  // Hex or Tailwind class for color swatch
+  color: string;
+  badgeBg: string;
+  previewBg: string;
 }
 
 export const COLUMN_COLORS: Record<string, ColumnColorTheme> = {
@@ -65,11 +65,24 @@ export const COLUMN_COLORS: Record<string, ColumnColorTheme> = {
   },
 };
 
-export function getColumnColor(colorKey?: string, defaultIndex: number = 0): ColumnColorTheme {
-  if (colorKey && COLUMN_COLORS[colorKey]) {
+export function getColumnColor(
+  colorKey?: string,
+  defaultIndex: number = 0,
+): ColumnColorTheme {
+  if (
+    colorKey &&
+    Object.prototype.hasOwnProperty.call(COLUMN_COLORS, colorKey)
+  ) {
     return COLUMN_COLORS[colorKey];
   }
+
   const keys = Object.keys(COLUMN_COLORS);
-  const fallbackKey = keys[defaultIndex % keys.length];
-  return COLUMN_COLORS[fallbackKey];
+  const safeIndex = Number.isFinite(defaultIndex)
+    ? Math.trunc(defaultIndex)
+    : 0;
+
+  const fallbackIndex =
+    ((safeIndex % keys.length) + keys.length) % keys.length;
+
+  return COLUMN_COLORS[keys[fallbackIndex]];
 }

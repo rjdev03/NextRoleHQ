@@ -6,21 +6,35 @@ import { initializeUserBoard } from "../init-user-board";
 import clientPromise from "../mongodb-client";
 import { MONGODB_DB_NAME } from "../db-name";
 
-// Get the resolved MongoClient and target the database
 const client = await clientPromise;
 const db = client.db(MONGODB_DB_NAME);
 
+const isLocalE2ETest =
+  process.env.E2E_TEST === "true" &&
+  process.env.BETTER_AUTH_URL === "http://127.0.0.1:3100";
+
 export const auth = betterAuth({
   database: mongodbAdapter(db),
+
   session: {
     cookieCache: {
       enabled: true,
       maxAge: 60 * 60,
     },
   },
+
   emailAndPassword: {
     enabled: true,
   },
+
+  ...(isLocalE2ETest && {
+    rateLimit: {
+      customRules: {
+        "/sign-up/email": false,
+      },
+    },
+  }),
+
   databaseHooks: {
     user: {
       create: {
@@ -35,11 +49,9 @@ export const auth = betterAuth({
 });
 
 export async function getSession() {
-  const result = await auth.api.getSession({
+  return auth.api.getSession({
     headers: await headers(),
   });
-
-  return result;
 }
 
 export async function signOut() {

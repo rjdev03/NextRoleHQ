@@ -1,18 +1,29 @@
 import { z } from "zod";
 import { objectIdSchema } from "./job-application";
 
+export const columnColorSchema = z.enum([
+  "cyan",
+  "purple",
+  "emerald",
+  "amber",
+  "rose",
+  "indigo",
+  "blue",
+  "slate",
+]);
+
 export const createColumnSchema = z
   .object({
     boardId: objectIdSchema,
     name: z.string().trim().min(1, "Column name is required").max(60),
-    color: z.string().trim().min(1).max(40).optional(),
+    color: columnColorSchema.optional(),
   })
   .strict();
 
 export const updateColumnSchema = z
   .object({
     name: z.string().trim().min(1, "Column name is required").max(60).optional(),
-    color: z.string().trim().min(1).max(40).optional(),
+    color: columnColorSchema.optional(),
   })
   .strict()
   .refine((updates) => Object.keys(updates).length > 0, {
